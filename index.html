@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INNOVACOMP | Next-Gen Software Development & CyberSecurity</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- CORE SYSTEM & VARIABLES --- */
+        :root {
+            --bg-deep: #0b0b0f;
+            --bg-dark: #0f172a;
+            --accent-blue: #2563eb;
+            --accent-purple: #7c3aed;
+            --text-pure: #ffffff;
+            --text-muted: #94a3b8;
+            --glass-bg: rgba(15, 23, 42, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --neon-shadow-blue: 0 0 20px rgba(37, 99, 234, 0.3);
+            --neon-shadow-purple: 0 0 20px rgba(124, 58, 237, 0.3);
+            --font-title: 'Space Grotesk', sans-serif;
+            --font-body: 'Inter', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-pure);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* --- CANVAS DE PARTÍCULAS DINÁMICAS --- */
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .relative-zone {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* --- EFECTOS REUTILIZABLES (GLASSMORPHISM Y GRADIENTES) --- */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #3b82f6 0%, #a78bfa 50%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* --- SISTEMA DE ANIMACIÓN AL SCROLL (INTERSECTION OBSERVER) --- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px) scale(0.98);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* --- CONTENEDORES --- */
+        .container {
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* --- HEADER & NAVIGATION --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            transition: background 0.3s ease, border-bottom 0.3s ease;
+        }
+
+        header.scrolled {
+            background: rgba(11, 11, 15, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            height: 70px;
+        }
+
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: var(--font-title);
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-decoration: none;
+            color: var(--text-pure);
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 40px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+            box-shadow: var(--neon-shadow-blue);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            transition: color 0.3s ease;
+            position: relative;
+            padding: 8px 0;
+        }
+
+        .nav-links a::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+            transition: width 0.3s ease, left 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-pure);
+        }
+
+        .nav-links a:hover::before {
+            width: 100%;
+            left: 0;
+        }
+
+        .btn-cta {
+            background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-purple) 100%);
+            color: var(--text-pure);
+            padding: 12px 28px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            border: none;
+            cursor: pointer;
+            box-shadow: var(--neon-shadow-purple);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(124, 58, 237, 0.6);
+        }
+
+        .menu-toggle {
+            display: none;
+            color: var(--text-pure);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* --- SECTION: HERO --- */
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 100px;
+            position: relative;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.2f 0.8fr;
+            align-items: center;
+            gap: 48px;
+        }
+
+        .hero-content h1 {
+            font-family: var(--font-title);
+            font-size: 64px;
+            line-height: 1.1;
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin-bottom: 24px;
+        }
+
+        .hero-content p {
+            color: var(--text-muted);
+            font-size: 18px;
+            margin-bottom: 40px;
+            max-width: 540px;
+            font-weight: 300;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-pure);
+            padding: 12px 28px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-purple);
+            box-shadow: var(--neon-shadow-purple);
+            background: rgba(124, 58, 237, 0.05);
+        }
+
+        .hero-visual {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .cyber-sphere {
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.2) 0%, transparent 70%);
+            position: relative;
+            animation: floatAnimation 6s ease-in-out infinite;
+        }
+
+        .cyber-sphere::before {
+            content: '';
+            position: absolute;
+            inset: -20px;
+            border-radius: 50%;
+            border: 2px dashed rgba(37, 99, 234, 0.3);
+            animation: rotateAnimation 20s linear infinite;
+        }
+
+        .cyber-sphere::after {
+            content: '';
+            position: absolute;
+            inset: 20px;
+            border-radius: 50%;
+            border: 1px solid rgba(124, 58, 237, 0.4);
+            box-shadow: inset 0 0 40px rgba(124, 58, 237, 0.2);
+        }
+
+        /* --- SECTION STRUCTURES GENERICS --- */
+        section {
+            padding: 120px 0;
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .section-header h2 {
+            font-family: var(--font-title);
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            letter-spacing: -0.5px;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 16px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* --- SECTION: SERVICIOS --- */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 32px;
+        }
+
+        .service-card {
+            padding: 40px 32px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(37, 99, 234, 0.05) 0%, rgba(124, 58, 237, 0.05) 100%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .service-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(124, 58, 237, 0.3);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4), var(--neon-shadow-purple);
+        }
+
+        .service-card:hover::before {
+            opacity: 1;
+        }
+
+        .service-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: var(--accent-blue);
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .service-card:hover .service-icon {
+            background: var(--accent-purple);
+            color: var(--text-pure);
+            box-shadow: var(--neon-shadow-purple);
+            border-color: transparent;
+        }
+
+        .service-card h3 {
+            font-family: var(--font-title);
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .service-card p {
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 300;
+        }
+
+        /* --- SECTION: EQUIPO --- */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 32px;
+        }
+
+        .team-card {
+            padding: 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        .avatar-frame {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 24px auto;
+            border-radius: 50%;
+            position: relative;
+            padding: 4px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            box-shadow: var(--neon-shadow-blue);
+        }
+
+        .avatar-internal {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: var(--bg-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-family: var(--font-title);
+            font-weight: 700;
+            color: var(--text-pure);
+        }
+
+        .team-card h3 {
+            font-family: var(--font-title);
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .team-card .role {
+            color: var(--accent-blue);
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+
+        .team-card p {
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 300;
+            margin-bottom: 24px;
+        }
+
+        .team-socials {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .team-socials a {
+            color: var(--text-muted);
+            font-size: 16px;
+            transition: color 0.3s ease;
+        }
+
+        .team-socials a:hover {
+            color: var(--text-pure);
+        }
+
+        /* --- SECTION: CLIENTES --- */
+        .marquee-container {
+            width: 100%;
+            overflow: hidden;
+            padding: 40px 0;
+            position: relative;
+        }
+
+        .marquee-container::before, .marquee-container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            width: 150px;
+            height: 100%;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .marquee-container::before {
+            left: 0;
+            background: linear-gradient(90deg, var(--bg-deep), transparent);
+        }
+
+        .marquee-container::after {
+            right: 0;
+            background: linear-gradient(-90deg, var(--bg-deep), transparent);
+        }
+
+        .marquee-content {
+            display: flex;
+            gap: 60px;
+            width: max-content;
+            animation: marquee 25s linear infinite;
+        }
+
+        .marquee-item {
+            font-family: var(--font-title);
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.15);
+            transition: color 0.3s ease, text-shadow 0.3s ease;
+            cursor: default;
+        }
+
+        .marquee-item:hover {
+            color: var(--text-pure);
+            text-shadow: 0 0 15px var(--accent-blue);
+        }
+
+        /* --- SECTION: CONTACT & FOOTER --- */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 64px;
+            align-items: start;
+        }
+
+        .contact-info h3 {
+            font-family: var(--font-title);
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .contact-info p {
+            color: var(--text-muted);
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .info-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(37, 99, 234, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: var(--accent-blue);
+            border: 1px solid rgba(37, 99, 234, 0.2);
+        }
+
+        .info-details span {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-details a, .info-details p {
+            font-size: 15px;
+            color: var(--text-pure);
+            text-decoration: none;
+            font-weight: 500;
+            margin: 0;
+        }
+
+        .info-details a:hover {
+            color: var(--accent-blue);
+        }
+
+        .contact-form {
+            padding: 48px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .form-control {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 16px;
+            color: var(--text-pure);
+            font-family: var(--font-body);
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent-purple);
+            background: rgba(255, 255, 255, 0.04);
+            box-shadow: inset 0 0 10px rgba(124, 58, 237, 0.1);
+        }
+
+        textarea.form-control {
+            min-height: 140px;
+            resize: vertical;
+        }
+
+        footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 40px 0;
+            text-align: center;
+            background: #07070a;
+        }
+
+        footer p {
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        /* --- BOTÓN Y VENTANA DE CHATBOT --- */
+        .chatbot-trigger {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            box-shadow: 0 4px 24px rgba(124, 58, 237, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: var(--text-pure);
+            cursor: pointer;
+            z-index: 999;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .chatbot-trigger::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-purple);
+            opacity: 0.5;
+            animation: pulseAnimation 2s infinite;
+        }
+
+        .chatbot-trigger:hover {
+            transform: scale(1.1);
+        }
+
+        .chatbot-window {
+            position: fixed;
+            bottom: 108px;
+            right: 32px;
+            width: 380px;
+            height: 520px;
+            z-index: 998;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+        }
+
+        .chatbot-window.open {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(31, 41, 55, 0.95));
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .chat-title-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 8px #10b981;
+        }
+
+        .chat-header h4 {
+            font-family: var(--font-title);
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .chat-header span {
+            font-size: 11px;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .chat-close-btn {
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 18px;
+            transition: color 0.2s ease;
+        }
+
+        .chat-close-btn:hover {
+            color: var(--text-pure);
+        }
+
+        .chat-body {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: rgba(11, 11, 15, 0.9);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .chat-msg {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-size: 13.5px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .chat-msg.bot {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.05);
+            align-self: flex-start;
+            border-top-left-radius: 2px;
+        }
+
+        .chat-msg.user {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            align-self: flex-end;
+            border-top-right-radius: 2px;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 14px;
+            width: fit-content;
+            align-self: flex-start;
+            border-top-left-radius: 2px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--text-muted);
+            border-radius: 50%;
+            animation: dotTyping 1.4s infinite ease-in-out both;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        .chat-footer {
+            padding: 16px;
+            background: rgba(15, 23, 42, 0.95);
+            border-top: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .chat-input-field {
+            flex: 1;
+            background: rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            padding: 10px 16px;
+            color: var(--text-pure);
+            font-family: var(--font-body);
+            font-size: 13px;
+            outline: none;
+        }
+
+        .chat-send-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            color: var(--text-pure);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: none;
+            transition: background 0.2s ease;
+        }
+
+        .chat-send-btn:hover {
+            background: var(--accent-purple);
+        }
+
+        /* --- ANIMACIONES CSS KEYFRAMES --- */
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        @keyframes floatAnimation {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes rotateAnimation {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulseAnimation {
+            0% { transform: scale(1); opacity: 0.5; }
+            100% { transform: scale(1.2); opacity: 0; }
+        }
+
+        @keyframes dotTyping {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* --- RESPONSIVE MEDIA QUERIES --- */
+        @media (max-width: 992px) {
+            .hero-grid { grid-template-columns: 1fr; text-align: center; }
+            .hero-content p { margin-left: auto; margin-right: auto; }
+            .hero-buttons { justify-content: center; }
+            .contact-grid { grid-template-columns: 1fr; gap: 48px; }
+            .menu-toggle { display: block; }
+            .nav-links {
+                position: fixed;
+                top: 80px;
+                left: -100%;
+                width: 100%;
+                height: calc(100vh - 80px);
+                background: var(--bg-deep);
+                flex-direction: column;
+                align-items: center;
+                padding-top: 60px;
+                transition: left 0.4s ease;
+                z-index: 999;
+            }
+            .nav-links.open { left: 0; }
+            .chat-action { display: none; }
+        }
+
+        @media (max-width: 576px) {
+            .hero-content h1 { font-size: 40px; }
+            .section-header h2 { font-size: 32px; }
+            .contact-form { padding: 24px; }
+            .chatbot-window {
+                width: calc(100vw - 32px);
+                right: 16px;
+                left: 16px;
+                bottom: 96px;
+            }
+            .chatbot-trigger { bottom: 20px; right: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particleCanvas"></canvas>
+
+    <div class="relative-zone">
+
+        <header id="mainHeader">
+            <div class="container">
+                <a href="#" class="logo">INNOVACOMP</a>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="#inicio" onclick="toggleMenu()">Inicio</a></li>
+                    <li><a href="#servicios" onclick="toggleMenu()">Servicios</a></li>
+                    <li><a href="#equipo" onclick="toggleMenu()">Equipo</a></li>
+                    <li><a href="#clientes" onclick="toggleMenu()">Portafolio</a></li>
+                    <li><a href="#contacto" onclick="toggleMenu()">Contacto</a></li>
+                </ul>
+                <div class="chat-action">
+                    <a href="#contacto" class="btn-cta">Contactar <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+                <div class="menu-toggle" id="menuToggle">
+                    <i class="fa-solid fa-bars"></i>
+                </div>
+            </div>
+        </header>
+
+        <section id="inicio" class="hero-section">
+            <div class="container">
+                <div class="hero-grid">
+                    <div class="hero-content">
+                        <h1>Transformamos Visiones en <span class="text-gradient">Ecosistemas Digitales</span></h1>
+                        <p>Desarrollo de software de alta gama, inteligencia artificial integrada y ciberseguridad avanzada para blindar y acelerar el crecimiento de tu infraestructura empresarial.</p>
+                        <div class="hero-buttons">
+                            <a href="#servicios" class="btn-cta">Ver Servicios</a>
+                            <a href="#contacto" class="btn-secondary">Saber Más</a>
+                        </div>
+                    </div>
+                    <div class="hero-visual">
+                        <div class="cyber-sphere"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="servicios">
+            <div class="container">
+                <div class="section-header reveal">
+                    <h2>Nuestras <span class="text-gradient">Soluciones Tecnológicas</span></h2>
+                    <p>Ingeniería de software a medida construida con estándares internacionales de arquitectura, escalabilidad y seguridad integral.</p>
+                </div>
+                <div class="services-grid">
+                    <div class="service-card glass-card reveal">
+                        <div class="service-icon"><i class="fa-solid fa-code"></i></div>
+                        <h3>Servicios Web</h3>
+                        <p>Diseño y arquitectura frontend/backend de última generación. Sitios corporativos ultra veloces y optimizados para SEO global.</p>
+                    </div>
+                    <div class="service-card glass-card reveal">
+                        <div class="service-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
+                        <h3>Desarrollo Móvil</h3>
+                        <p>Creación de aplicaciones nativas e híbridas (iOS y Android) fluidas, enfocadas en una experiencia de usuario inmersiva.</p>
+                    </div>
+                    <div class="service-card glass-card reveal">
+                        <div class="service-icon"><i class="fa-solid fa-gears"></i></div>
+                        <h3>Sistemas de Automatización</h3>
+                        <p>Ingeniería de procesos para eliminar tareas repetitivas y conectar tus flujos operativos en un núcleo digital centralizado.</p>
+                    </div>
+                    <div class="service-card glass-card reveal">
+                        <div class="service-icon"><i class="fa-solid fa-robot"></i></div>
+                        <h3>Sistema Chatbot con IA</h3>
+                        <p>Agentes inteligentes configurados con modelos LLM para la atención autónoma, resolución de consultas y flujos conversacionales.</p>
+                    </div>
+                    <div class="service-card glass-card reveal">
+                        <div class="service-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+                        <h3>Plataformas Virtuales</h3>
+                        <p>Entornos e-learning estructurados y paneles de administración de métricas para capacitación o control organizacional.</p>
+                    </div>
+                    <div class="service-card glass-card reveal">
+                        <div class="service-icon"><i class="fa-solid fa-bolt"></i></div>
+                        <h3>Landing Pages</h3>
+                        <p>Páginas de aterrizaje de alto rendimiento y conversión micrométrica, diseñadas para campañas comerciales tácticas.</p>
+                    </div>
+                    <div class="service-card glass-card reveal">
+                        <div class="service-icon"><i class="fa-solid fa-cart-shopping"></i></div>
+                        <h3>Ecommerce</h3>
+                        <p>Tiendas virtuales robustas con pasarelas de pago integradas, control de stock automatizado y paneles logísticos analíticos.</p>
+                    </div>
+                    <div class="service-card glass-card reveal">
+                        <div class="service-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                        <h3>Ciberseguridad & Hacking Ético</h3>
+                        <p>Auditorías de penetración (Pentesting), detección proactiva de vulnerabilidades y blindaje de código contra amenazas cibernéticas.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="equipo">
+            <div class="container">
+                <div class="section-header reveal">
+                    <h2>Equipo de <span class="text-gradient">Élite Corporativa</span></h2>
+                    <p>Especialistas multidisciplinarios enfocados en dirigir la evolución digital y el éxito analítico de tu empresa.</p>
+                </div>
+                <div class="team-grid">
+                    <div class="team-card glass-card reveal">
+                        <div class="avatar-frame">
+                            <div class="avatar-internal">FV</div>
+                        </div>
+                        <h3>Fabricio Alejandro Villegas Zeballos</h3>
+                        <div class="role">CEO & Founder</div>
+                        <p>Líder estratégico y arquitecto tecnológico principal de soluciones disruptivas en INNOVACOMP.</p>
+                        <div class="team-socials">
+                            <a href="#"><i class="fa-brands fa-linkedin"></i></a>
+                            <a href="#"><i class="fa-brands fa-github"></i></a>
+                        </div>
+                    </div>
+                    <div class="team-card glass-card reveal">
+                        <div class="avatar-frame">
+                            <div class="avatar-internal">WV</div>
+                        </div>
+                        <h3>Waldo Villegas Mendivil</h3>
+                        <div class="role">Contador / Finanzas Corporativas</div>
+                        <p>Director del control de recursos, viabilidad económica de proyectos y estructuración financiera comercial.</p>
+                        <div class="team-socials">
+                            <a href="#"><i class="fa-brands fa-linkedin"></i></a>
+                        </div>
+                    </div>
+                    <div class="team-card glass-card reveal">
+                        <div class="avatar-frame">
+                            <div class="avatar-internal">SZ</div>
+                        </div>
+                        <h3>Silvia Veronica Zeballos Rojas</h3>
+                        <div class="role">Marketing & Estrategia Digital</div>
+                        <p>Responsable del posicionamiento de marca, proyección del portafolio y penetración en mercados internacionales.</p>
+                        <div class="team-socials">
+                            <a href="#"><i class="fa-brands fa-linkedin"></i></a>
+                            <a href="https://www.facebook.com/INNOVACOMP" target="_blank"><i class="fa-brands fa-facebook"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="clientes" class="glass-card" style="border-radius: 0; border-left: none; border-right: none; padding: 60px 0; background: rgba(15,23,42,0.3)">
+            <div class="container">
+                <div class="section-header reveal" style="margin-bottom: 40px;">
+                    <h3 style="font-family: var(--font-title); font-size: 20px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; color: var(--text-muted)">Empresas que confían en nosotros</h3>
+                </div>
+                <div class="marquee-container reveal">
+                    <div class="marquee-content">
+                        <div class="marquee-item">OPEN CLASS</div>
+                        <div class="marquee-item">AUDICLUB365</div>
+                        <div class="marquee-item">TAX CONTROL NETWORK</div>
+                        <div class="marquee-item">UGA STORE</div>
+                        <div class="marquee-item">PARGATZ</div>
+                        <div class="marquee-item">OPEN CLASS</div>
+                        <div class="marquee-item">AUDICLUB365</div>
+                        <div class="marquee-item">TAX CONTROL NETWORK</div>
+                        <div class="marquee-item">UGA STORE</div>
+                        <div class="marquee-item">PARGATZ</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contacto">
+            <div class="container">
+                <div class="contact-grid">
+                    <div class="contact-info reveal">
+                        <h3>¿Listo para iniciar tu <span class="text-gradient">revolución tecnológica</span>?</h3>
+                        <p>Escríbenos para agendar una sesión técnica de diagnóstico sin costo. Analizaremos tus requerimientos para estructurar un plan de desarrollo a tu medida.</p>
+                        
+                        <div class="info-item">
+                            <div class="info-icon"><i class="fa-solid fa-envelope"></i></div>
+                            <div class="info-details">
+                                <span>Correo Electrónico</span>
+                                <a href="mailto:innovacomp.bo@gmail.com">innovacomp.bo@gmail.com</a>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon"><i class="fa-brands fa-whatsapp"></i></div>
+                            <div class="info-details">
+                                <span>WhatsApp Directo</span>
+                                <a href="https://wa.me/59176393377" target="_blank">+591 76393377</a>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon"><i class="fa-brands fa-facebook-f"></i></div>
+                            <div class="info-details">
+                                <span>Facebook Oficial</span>
+                                <a href="https://www.facebook.com/INNOVACOMP" target="_blank">INNOVACOMP</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="contact-form glass-card reveal">
+                        <form id="corporateForm" onsubmit="handleFormSubmit(event)">
+                            <div class="form-group">
+                                <input type="text" class="form-control" placeholder="Nombre completo" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="email" class="form-control" placeholder="Correo electrónico corporativo" required>
+                            </div>
+                            <div class="form-group">
+                                <textarea class="form-control" placeholder="Describe los detalles de tu proyecto o sistema requerido..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn-cta" style="width: 100%; justify-content: center;">Enviar Mensaje <i class="fa-solid fa-paper-plane"></i></button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="container">
+                <p>&copy; 2026 INNOVACOMP. Todos los derechos reservados. Desarrollado con excelencia técnica.</p>
+            </div>
+        </footer>
+
+    </div> <div class="chatbot-trigger" id="chatTrigger">
+        <i class="fa-solid fa-comments"></i>
+    </div>
+
+    <div class="chatbot-window glass-card" id="chatWindow">
+        <div class="chat-header">
+            <div class="chat-title-area">
+                <div class="chat-status-dot"></div>
+                <div>
+                    <h4>INNOVACOMP AI</h4>
+                    <span>Asistente Inteligente Oficial</span>
+                </div>
+            </div>
+            <div class="chat-close-btn" id="chatClose"><i class="fa-solid fa-xmark"></i></div>
+        </div>
+        <div class="chat-body" id="chatBody">
+            <div class="chat-msg bot">
+                ¡Hola! Bienvenido a <b>INNOVACOMP</b>. Soy tu asistente automatizado con IA. ¿En qué solución tecnológica o auditoría corporativa estás interesado hoy?
+            </div>
+        </div>
+        <div class="chat-footer">
+            <input type="text" class="chat-input-field" id="chatInput" placeholder="Escribe tu consulta aquí...">
+            <button class="chat-send-btn" id="chatSend"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+
+    <script>
+        // --- 1. ENGINE DE RENDIMIENTO DE CANVAS (PARTÍCULAS) ---
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let particlesArray = [];
+        const numberOfParticles = 65;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = Math.random() * 0.4 - 0.2;
+                this.speedY = Math.random() * 0.4 - 0.2;
+                this.color = Math.random() > 0.5 ? '#2563eb' : '#7c3aed';
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x > canvas.width) this.x = 0;
+                else if (this.x < 0) this.x = canvas.width;
+                if (this.y > canvas.height) this.y = 0;
+                else if (this.y < 0) this.y = canvas.height;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particlesArray = [];
+            for (let i = 0; i < numberOfParticles; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+            }
+            connectParticles();
+            requestAnimationFrame(animateParticles);
+        }
+
+        function connectParticles() {
+            let maxDistance = 140;
+            for (let a = 0; a < particlesArray.length; a++) {
+                for (let b = a; b < particlesArray.length; b++) {
+                    let dx = particlesArray[a].x - particlesArray[b].x;
+                    let dy = particlesArray[a].y - particlesArray[b].y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < maxDistance) {
+                        let opacity = (1 - (distance / maxDistance)) * 0.15;
+                        ctx.strokeStyle = `rgba(148, 163, 184, ${opacity})`;
+                        ctx.lineWidth = 0.8;
+                        ctx.beginPath();
+                        ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                        ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        initParticles();
+        animateParticles();
+
+
+        // --- 2. COMPORTAMIENTO INTERACTIVO DEL MENU HEADER ---
+        const headerElement = document.getElementById('mainHeader');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                headerElement.classList.add('scrolled');
+            } else {
+                headerElement.classList.remove('scrolled');
+            }
+        });
+
+        const menuToggle = document.getElementById('menuToggle');
+        const navLinks = document.getElementById('navLinks');
+
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('open');
+            const icon = menuToggle.querySelector('i');
+            icon.classList.toggle('fa-bars');
+            icon.classList.toggle('fa-xmark');
+        });
+
+        function toggleMenu() {
+            if (navLinks.classList.contains('open')) {
+                navLinks.classList.remove('open');
+                const icon = menuToggle.querySelector('i');
+                icon.classList.add('fa-bars');
+                icon.classList.remove('fa-xmark');
+            }
+        }
+
+
+        // --- 3. DETECTION DE INTERSECTION OBSERVER (REVEAL ANIMATION) ---
+        const revealElements = document.querySelectorAll('.reveal');
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+        };
+
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        revealElements.forEach(element => {
+            revealObserver.observe(element);
+        });
+
+
+        // --- 4. FORMULARIO CONTACTO DE ALTA SIMULACIÓN ---
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            alert("¡Transmisión segura exitosa! El equipo de INNOVACOMP procesará tu solicitud y se comunicará en un lapso de tiempo menor a 24 horas.");
+            document.getElementById('corporateForm').reset();
+        }
+
+
+        // --- 5. LOGICA COMPUTACIONAL DEL CHATBOT ---
+        const chatTrigger = document.getElementById('chatTrigger');
+        const chatWindow = document.getElementById('chatWindow');
+        const chatClose = document.getElementById('chatClose');
+        const chatInput = document.getElementById('chatInput');
+        const chatSend = document.getElementById('chatSend');
+        const chatBody = document.getElementById('chatBody');
+
+        chatTrigger.addEventListener('click', () => {
+            chatWindow.classList.toggle('open');
+        });
+
+        chatClose.addEventListener('click', () => {
+            chatWindow.classList.remove('open');
+        });
+
+        function appendMessage(text, sender) {
+            const msgNode = document.createElement('div');
+            msgNode.className = `chat-msg ${sender}`;
+            msgNode.innerHTML = text;
+            chatBody.appendChild(msgNode);
+            chatBody.scrollTop = chatBody.scrollHeight;
+            return msgNode;
+        }
+
+        function showTypingIndicator() {
+            const indicator = document.createElement('div');
+            indicator.className = 'typing-indicator';
+            indicator.id = 'typingIndicator';
+            indicator.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+            chatBody.appendChild(indicator);
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            if (indicator) indicator.remove();
+        }
+
+        function generateBotResponse(userInput) {
+            const text = userInput.toLowerCase();
+            
+            // Base de Conocimiento del Asistente
+            if (text.includes('servicio') || text.includes('desarrollo') || text.includes('sistema') || text.includes('hacen')) {
+                return "En <b>INNOVACOMP</b> desarrollamos Sistemas de Automatización, Apps Móviles, Sitios Web, Ecommerce, Plataformas Virtuales y Landing Pages. También nos especializamos en Ciberseguridad e Hacking Ético corporativo.";
+            }
+            if (text.includes('ciberseguridad') || text.includes('hacking') || text.includes('seguridad') || text.includes('auditoria')) {
+                return "Nuestro departamento de Ciberseguridad realiza auditorías de hacking ético para empresas, detectando fallas lógicas antes de que sean explotadas. Protegemos bases de datos e infraestructura digital.";
+            }
+            if (text.includes('equipo') || text.includes('quienes') || text.includes('miembros') || text.includes('ceo')) {
+                return "El equipo de élite está conformado por nuestro <b>CEO & Founder Fabricio Alejandro Villegas Zeballos</b>, en el área de Finanzas Corporativas contamos con <b>Waldo Villegas Mendivil</b> y en la Dirección de Marketing a <b>Silvia Veronica Zeballos Rojas</b>.";
+            }
+            if (text.includes('fabricio') || text.includes('alejandro')) {
+                return "<b>Fabricio Alejandro Villegas Zeballos</b> es el CEO & Founder de INNOVACOMP, encargado de la arquitectura de software principal y dirección ejecutiva de la compañía.";
+            }
+            if (text.includes('precio') || text.includes('cotizar') || text.includes('costo)')) {
+                return "Los costos varían de acuerdo a la complejidad lógica del software. Puedes enviarnos los detalles mediante el formulario de la página web, escribir a <b>innovacomp.bo@gmail.com</b> o contactar directo a nuestro WhatsApp: <b>+59176393377</b>.";
+            }
+            if (text.includes('whatsapp') || text.includes('numero') || text.includes('telefono') || text.includes('celular')) {
+                return "Puedes comunicarte de manera directa con nosotros haciendo clic en el siguiente enlace de canal directo: <a href='https://wa.me/59176393377' target='_blank' style='color:#3b82f6; font-weight:bold;'>WhatsApp Corporativo (+59176393377)</a>.";
+            }
+            if (text.includes('empresa') || text.includes('clientes') || text.includes('trabajaron')) {
+                return "Hemos tenido el honor de construir tecnología avanzada para marcas como <b>OPEN CLASS, AUDICLUB365, TAX CONTROL NETWORK, UGA STORE y PARGATZ</b>.";
+            }
+            return "Entiendo tu consulta perfectamente. Para brindarte una asesoría personalizada sobre esa solución tecnológica, te sugiero comunicarte de forma directa con nuestro equipo técnico al WhatsApp <a href='https://wa.me/59176393377' target='_blank' style='color:#3b82f6; font-weight:bold;'>+59176393377</a> o enviarnos un email a <b>innovacomp.bo@gmail.com</b>.";
+        }
+
+        function processChat() {
+            const query = chatInput.value.trim();
+            if (!query) return;
+
+            appendMessage(query, 'user');
+            chatInput.value = '';
+
+            showTypingIndicator();
+
+            setTimeout(() => {
+                removeTypingIndicator();
+                const response = generateBotResponse(query);
+                appendMessage(response, 'bot');
+            }, 1100);
+        }
+
+        chatSend.addEventListener('click', processChat);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') processChat();
+        });
+    </script>
+</body>
+</html>
